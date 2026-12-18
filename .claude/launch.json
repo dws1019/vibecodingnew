@@ -6,6 +6,12 @@
       "runtimeExecutable": "npm",
       "runtimeArgs": ["--prefix", "DemoBoard", "run", "dev"],
       "port": 3000
+    },
+    {
+      "name": "demoport",
+      "runtimeExecutable": "npm",
+      "runtimeArgs": ["--prefix", "DemoPort", "run", "dev"],
+      "port": 3001
     }
   ]
 }
