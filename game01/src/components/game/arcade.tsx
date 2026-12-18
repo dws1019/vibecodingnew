@@ -1,9 +1,10 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
-import { Bomb, Heart, Pause, Play, RotateCcw, Volume2, VolumeX } from "lucide-react";
+import { Bomb, Heart, Pause, Play, RotateCcw, Volume2, VolumeX, Zap } from "lucide-react";
 
-import { H, W } from "@/game/constants";
+import { H, MAX_POWER, W, bulletCount } from "@/game/constants";
+import { setRenderScale } from "@/game/terrain";
 import { Game, type HudState, type Phase } from "@/game/engine";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -34,6 +35,7 @@ const EMPTY_HUD: HudState = {
   hiScore: 0,
   lives: 3,
   stage: 1,
+  power: 1,
   progress: 0,
   bossHp: null,
   bossMax: 0,
@@ -71,6 +73,7 @@ export function Arcade() {
     const scale = Math.max(2, Math.ceil(window.devicePixelRatio || 1));
     canvas.width = W * scale;
     canvas.height = H * scale;
+    setRenderScale(scale);
 
     let raf = 0;
     let last = performance.now();
@@ -91,6 +94,7 @@ export function Arcade() {
     return () => {
       cancelAnimationFrame(raf);
       window.removeEventListener("blur", onBlur);
+      game.sfx.stopMusic();
       gameRef.current = null;
     };
   }, []);
@@ -180,7 +184,7 @@ export function Arcade() {
   return (
     <main className="dark flex min-h-dvh items-center justify-center gap-6 bg-[radial-gradient(ellipse_at_top,#1b2335,#07090d_70%)] p-3 text-foreground">
       {/* 게임 화면 */}
-      <div className="relative aspect-[2/3] h-[min(94dvh,150vw)] select-none overflow-hidden rounded-xl border border-white/10 shadow-2xl shadow-black/60">
+      <div className="relative aspect-[4/3] w-[min(calc(100vw_-_1.5rem),calc(94dvh*4/3))] md:w-[min(calc(100vw_-_20rem),calc(94dvh*4/3))] select-none overflow-hidden rounded-xl border border-white/10 shadow-2xl shadow-black/60">
         <canvas
           ref={canvasRef}
           className="block size-full touch-none"
@@ -197,9 +201,15 @@ export function Arcade() {
               <div className="text-white/60">SCORE</div>
               <div className="text-base font-bold tabular-nums sm:text-lg">{hud.score.toLocaleString()}</div>
             </div>
-            <div className="text-center">
-              <div className="text-white/60">STAGE</div>
-              <div className="text-base font-bold sm:text-lg">{hud.stage}</div>
+            <div className="flex gap-6 text-center">
+              <div>
+                <div className="text-white/60">STAGE</div>
+                <div className="text-base font-bold sm:text-lg">{hud.stage}</div>
+              </div>
+              <div>
+                <div className="text-white/60">SHOT</div>
+                <div className="text-base font-bold text-cyan-300 sm:text-lg">×{bulletCount(hud.power)}</div>
+              </div>
             </div>
             <div className="text-right">
               <div className="text-white/60">HI</div>
@@ -215,7 +225,7 @@ export function Arcade() {
           </div>
         )}
         {bossPct !== null && phase === "playing" && (
-          <div className="pointer-events-none absolute inset-x-6 top-[4.5rem]">
+          <div className="pointer-events-none absolute inset-x-24 top-[4.5rem]">
             <Progress value={bossPct} className="[&_[data-slot=progress-indicator]]:bg-rose-500 [&_[data-slot=progress-track]]:h-2 [&_[data-slot=progress-track]]:bg-black/50" />
           </div>
         )}
@@ -255,7 +265,7 @@ export function Arcade() {
               <CardHeader>
                 <Badge variant="secondary" className="mx-auto font-mono">VERTICAL SHOOTER</Badge>
                 <CardTitle className="font-mono text-3xl tracking-[0.2em]">STRATO RAID</CardTitle>
-                <CardDescription>공중의 적은 기관포로, 지상의 적은 폭탄으로 격파하세요.</CardDescription>
+                <CardDescription>송파구 하늘을 지켜라! 공중의 적은 기관포로, 지상의 적은 폭탄으로 격파하고 P 아이템을 모아 화력을 올리세요.</CardDescription>
               </CardHeader>
               <CardContent className="flex flex-col gap-4">
                 <Button size="lg" onClick={start}>
@@ -326,6 +336,18 @@ export function Arcade() {
                 {Array.from({ length: Math.min(hud.lives, 8) }).map((_, i) => (
                   <Heart key={i} className="size-4 fill-rose-500 text-rose-500" />
                 ))}
+              </span>
+            </div>
+            <div className="flex items-center justify-between">
+              <span className="text-muted-foreground">POWER</span>
+              <span className="flex items-center gap-1">
+                {Array.from({ length: MAX_POWER }).map((_, i) => (
+                  <Zap
+                    key={i}
+                    className={i < hud.power ? "size-4 fill-cyan-300 text-cyan-300" : "size-4 text-muted-foreground/40"}
+                  />
+                ))}
+                <Badge variant="secondary" className="ml-1 tabular-nums">×{bulletCount(hud.power)}</Badge>
               </span>
             </div>
             <div className="flex flex-col gap-1.5">

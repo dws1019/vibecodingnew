@@ -227,3 +227,57 @@ export function drawReticle(ctx: Ctx, x: number, y: number, locked: boolean, tim
   ctx.fillRect(-1.5, -1.5, 3, 3);
   ctx.restore();
 }
+
+/** 아이템 운반기: 격추하면 파워업 아이템(P)을 떨어뜨린다 */
+export function drawCarrier(ctx: Ctx, x: number, y: number, t: number, flash: boolean) {
+  ctx.save();
+  ctx.translate(x, y);
+  ctx.strokeStyle = flash ? "#ffffff" : `rgba(255, 230, 120, ${0.5 + 0.4 * Math.sin(t * 8)})`;
+  ctx.lineWidth = 3;
+  ctx.beginPath();
+  ctx.ellipse(0, 0, 22, 9, t * 2, 0, Math.PI * 2);
+  ctx.stroke();
+  const g = ctx.createRadialGradient(-4, -4, 2, 0, 0, 15);
+  g.addColorStop(0, flash ? "#ffffff" : "#fff7c2");
+  g.addColorStop(0.6, flash ? "#ffffff" : "#f4b400");
+  g.addColorStop(1, flash ? "#ffffff" : "#a86b00");
+  ctx.fillStyle = g;
+  ctx.beginPath();
+  ctx.arc(0, 0, 14, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.fillStyle = "#5a3a00";
+  ctx.font = "bold 13px ui-monospace, monospace";
+  ctx.textAlign = "center";
+  ctx.textBaseline = "middle";
+  ctx.fillText("P", 0, 1);
+  ctx.restore();
+}
+
+export function drawItem(ctx: Ctx, x: number, y: number, t: number) {
+  ctx.save();
+  ctx.translate(x, y);
+  const pulse = 1 + Math.sin(t * 10) * 0.08;
+  ctx.scale(pulse, pulse);
+  const hue = (t * 240) % 360;
+  ctx.fillStyle = `hsla(${hue}, 90%, 60%, 0.35)`;
+  ctx.beginPath();
+  ctx.arc(0, 0, 19, 0, Math.PI * 2);
+  ctx.fill();
+  const pts: number[] = [];
+  for (let i = 0; i < 6; i++) {
+    const a = (Math.PI / 3) * i + t * 1.5;
+    pts.push(Math.cos(a) * 13, Math.sin(a) * 13);
+  }
+  ctx.fillStyle = `hsl(${hue}, 85%, 55%)`;
+  poly(ctx, pts);
+  ctx.fill();
+  ctx.strokeStyle = "#ffffff";
+  ctx.lineWidth = 2;
+  ctx.stroke();
+  ctx.fillStyle = "#ffffff";
+  ctx.font = "bold 14px ui-monospace, monospace";
+  ctx.textAlign = "center";
+  ctx.textBaseline = "middle";
+  ctx.fillText("P", 0, 1);
+  ctx.restore();
+}

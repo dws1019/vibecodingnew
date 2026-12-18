@@ -65,9 +65,15 @@ export function ControlsDialog() {
             </li>
             <li>조준점이 <b className="text-rose-400">빨갛게 깜빡이면</b> 아래에 지상 목표가 있다는 뜻입니다.</li>
             <li>
-              스테이지 끝에는 <b className="text-foreground">지상 요새</b>가 나타납니다. 네 포대를 먼저 부수면
+              스테이지 끝 한강에는 <b className="text-foreground">수상요새</b>가 나타납니다. 네 포대를 먼저 부수면
               중앙 코어의 방어막이 사라집니다.
             </li>
+            <li>
+              금색 <b className="text-amber-300">P 운반기</b>를 격추하면 <b className="text-cyan-300">P 아이템</b>이
+              떨어집니다. 먹을 때마다 총알이 <b className="text-foreground">2 → 4 → 8 → 16발</b>로 늘어나고, 최대
+              파워에서는 2,000점을 줍니다. 격추되면 파워가 한 단계 내려갑니다.
+            </li>
+            <li>무대는 송파구입니다. 가락시장에서 출발해 올림픽공원·석촌호수·잠실을 지나 한강의 수상요새와 싸웁니다. 스테이지마다 낮 → 노을 → 밤으로 바뀝니다.</li>
             <li>30,000점마다 기체가 1대 늘어납니다.</li>
             <li>모바일: 화면을 드래그해 이동(자동 연사), 오른쪽 아래 버튼으로 폭탄.</li>
           </ul>
