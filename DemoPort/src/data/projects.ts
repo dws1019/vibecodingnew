@@ -19,5 +19,7 @@ export const projects: Project[] = [
     title: "DemoPort",
     description: "지금 보고 계신 개인 프로필 사이트입니다. 문구와 프로젝트를 데이터 파일로 관리합니다.",
     tech: ["Next.js", "TypeScript", "Tailwind CSS", "shadcn/ui"],
+    link: "https://demoport-nu.vercel.app",
+    repo: "https://github.com/dws1019/vibecodingnew/tree/feature/demoport/DemoPort",
   },
 ];
