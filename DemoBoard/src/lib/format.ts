@@ -15,5 +15,5 @@ const dateOnly = new Intl.DateTimeFormat("ko-KR", {
   day: "2-digit",
 });
 
-export const formatDateTime = (iso: string) => dateTime.format(new Date(iso));
-export const formatDate = (iso: string) => dateOnly.format(new Date(iso));
+export const formatDateTime = (d: Date | string) => dateTime.format(new Date(d));
+export const formatDate = (d: Date | string) => dateOnly.format(new Date(d));

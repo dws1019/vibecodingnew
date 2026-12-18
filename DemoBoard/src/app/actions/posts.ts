@@ -2,7 +2,14 @@
 
 import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
-import { write } from "@/lib/db";
+import {
+  addView,
+  deleteCommentRow,
+  deletePostRow,
+  insertComment,
+  insertPost,
+  updatePostRow,
+} from "@/lib/db";
 import { requireUser } from "@/lib/auth";
 
 export type FormState =
@@ -30,12 +37,7 @@ export async function createPost(_: FormState, formData: FormData): Promise<Form
   const error = validate(title, content);
   if (error) return { error, title, content };
 
-  const id = await write((db) => {
-    const now = new Date().toISOString();
-    const id = ++db.seq.post;
-    db.posts.push({ id, title, content, authorId: user, views: 0, createdAt: now, updatedAt: now });
-    return id;
-  });
+  const id = await insertPost(title, content, user);
   revalidatePath("/");
   redirect(`/posts/${id}`);
 }
@@ -50,16 +52,8 @@ export async function updatePost(
   const error = validate(title, content);
   if (error) return { error, title, content };
 
-  const result = await write((db) => {
-    const post = db.posts.find((p) => p.id === postId);
-    if (!post) return "글을 찾을 수 없습니다.";
-    if (post.authorId !== user) return "본인이 작성한 글만 수정할 수 있습니다.";
-    post.title = title;
-    post.content = content;
-    post.updatedAt = new Date().toISOString();
-    return null;
-  });
-  if (result) return { error: result, title, content };
+  const ok = await updatePostRow(postId, user, title, content);
+  if (!ok) return { error: "본인이 작성한 글만 수정할 수 있습니다.", title, content };
 
   revalidatePath("/");
   redirect(`/posts/${postId}`);
@@ -67,12 +61,7 @@ export async function updatePost(
 
 export async function deletePost(postId: number) {
   const user = await requireUser();
-  await write((db) => {
-    const post = db.posts.find((p) => p.id === postId);
-    if (!post || post.authorId !== user) return;
-    db.posts = db.posts.filter((p) => p.id !== postId);
-    db.comments = db.comments.filter((c) => c.postId !== postId);
-  });
+  await deletePostRow(postId, user);
   revalidatePath("/");
   redirect("/");
 }
@@ -87,17 +76,7 @@ export async function addComment(
   if (!content) return { error: "댓글 내용을 입력하세요." };
   if (content.length > 1000) return { error: "댓글은 1,000자 이하로 입력하세요.", content };
 
-  const ok = await write((db) => {
-    if (!db.posts.some((p) => p.id === postId)) return false;
-    db.comments.push({
-      id: ++db.seq.comment,
-      postId,
-      authorId: user,
-      content,
-      createdAt: new Date().toISOString(),
-    });
-    return true;
-  });
+  const ok = await insertComment(postId, user, content);
   if (!ok) return { error: "글을 찾을 수 없습니다." };
 
   revalidatePath(`/posts/${postId}`);
@@ -106,20 +85,12 @@ export async function addComment(
 
 export async function deleteComment(commentId: number) {
   const user = await requireUser();
-  const postId = await write((db) => {
-    const c = db.comments.find((c) => c.id === commentId);
-    if (!c || c.authorId !== user) return null;
-    db.comments = db.comments.filter((x) => x.id !== commentId);
-    return c.postId;
-  });
+  const postId = await deleteCommentRow(commentId, user);
   if (postId) revalidatePath(`/posts/${postId}`);
 }
 
 /** 상세 페이지를 처음 열 때 한 번 호출되어 조회수를 올린다. */
 export async function incrementView(postId: number) {
   await requireUser();
-  await write((db) => {
-    const post = db.posts.find((p) => p.id === postId);
-    if (post) post.views += 1;
-  });
+  await addView(postId);
 }

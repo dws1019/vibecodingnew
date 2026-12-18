@@ -2,7 +2,7 @@
 
 import bcrypt from "bcryptjs";
 import { redirect } from "next/navigation";
-import { read, write } from "@/lib/db";
+import { createUser, findUser } from "@/lib/db";
 import { createSession, deleteSession } from "@/lib/auth";
 
 export type AuthState = { error?: string; id?: string } | undefined;
@@ -31,11 +31,7 @@ export async function signup(_: AuthState, formData: FormData): Promise<AuthStat
   }
 
   const passwordHash = await bcrypt.hash(pwd, 10);
-  const created = await write((db) => {
-    if (db.users.some((u) => u.id.toLowerCase() === id.toLowerCase())) return false;
-    db.users.push({ id, passwordHash, createdAt: new Date().toISOString() });
-    return true;
-  });
+  const created = await createUser(id, passwordHash);
   if (!created) return { id, error: "이미 사용 중인 아이디입니다." };
 
   await createSession(id);
@@ -46,9 +42,8 @@ export async function login(_: AuthState, formData: FormData): Promise<AuthState
   const { id, pwd } = fields(formData);
   if (!id || !pwd) return { id, error: "아이디와 비밀번호를 입력하세요." };
 
-  const db = await read();
-  const user = db.users.find((u) => u.id.toLowerCase() === id.toLowerCase());
-  const ok = user ? await bcrypt.compare(pwd, user.passwordHash) : false;
+  const user = await findUser(id);
+  const ok = user ? await bcrypt.compare(pwd, user.password_hash) : false;
   if (!user || !ok) return { id, error: "아이디 또는 비밀번호가 올바르지 않습니다." };
 
   await createSession(user.id);

@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { MessageSquare, Search } from "lucide-react";
 import { requireUser } from "@/lib/auth";
-import { read } from "@/lib/db";
+import { listPosts } from "@/lib/db";
 import { formatDate } from "@/lib/format";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -24,24 +24,12 @@ export default async function BoardPage({ searchParams }: PageProps<"/">) {
   const q = (typeof sp.q === "string" ? sp.q : "").trim();
   const pageParam = Number(typeof sp.page === "string" ? sp.page : 1);
 
-  const db = await read();
-  const commentCount = new Map<number, number>();
-  for (const c of db.comments) commentCount.set(c.postId, (commentCount.get(c.postId) ?? 0) + 1);
-
-  const needle = q.toLowerCase();
-  const filtered = db.posts
-    .filter(
-      (p) =>
-        !needle ||
-        p.title.toLowerCase().includes(needle) ||
-        p.content.toLowerCase().includes(needle) ||
-        p.authorId.toLowerCase().includes(needle),
-    )
-    .sort((a, b) => b.id - a.id);
-
-  const totalPages = Math.max(1, Math.ceil(filtered.length / PAGE_SIZE));
-  const page = Math.min(Math.max(1, Number.isFinite(pageParam) ? Math.floor(pageParam) : 1), totalPages);
-  const rows = filtered.slice((page - 1) * PAGE_SIZE, page * PAGE_SIZE);
+  const requested = Math.max(1, Number.isFinite(pageParam) ? Math.floor(pageParam) : 1);
+  const first = await listPosts(q, requested, PAGE_SIZE);
+  const totalPages = Math.max(1, Math.ceil(first.total / PAGE_SIZE));
+  const page = Math.min(requested, totalPages);
+  // 없는 페이지를 요청하면 마지막 페이지를 보여준다.
+  const rows = page === requested ? first.posts : (await listPosts(q, page, PAGE_SIZE)).posts;
 
   const href = (p: number) => {
     const params = new URLSearchParams();
@@ -101,10 +89,10 @@ export default async function BoardPage({ searchParams }: PageProps<"/">) {
                       className="flex items-center gap-2 font-medium hover:underline"
                     >
                       <span className="truncate">{post.title}</span>
-                      {(commentCount.get(post.id) ?? 0) > 0 && (
+                      {post.commentCount > 0 && (
                         <span className="flex shrink-0 items-center gap-0.5 text-xs text-primary">
                           <MessageSquare className="size-3" />
-                          {commentCount.get(post.id)}
+                          {post.commentCount}
                         </span>
                       )}
                     </Link>

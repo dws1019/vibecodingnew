@@ -2,7 +2,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ArrowLeft, Eye, MessageSquare } from "lucide-react";
 import { requireUser } from "@/lib/auth";
-import { read } from "@/lib/db";
+import { getPost, listComments } from "@/lib/db";
 import { formatDateTime } from "@/lib/format";
 import { deleteComment, deletePost } from "@/app/actions/posts";
 import { CommentForm } from "@/components/comment-form";
@@ -17,16 +17,11 @@ export default async function PostPage({ params }: PageProps<"/posts/[id]">) {
   const user = await requireUser();
   const id = Number((await params).id);
 
-  const db = await read();
-  const found = db.posts.find((p) => p.id === id);
-  const data = found && {
-    post: found,
-    comments: db.comments.filter((c) => c.postId === id).sort((a, b) => a.id - b.id),
-  };
-  if (!data) notFound();
-  const { post, comments } = data;
+  const post = await getPost(id);
+  if (!post) notFound();
+  const comments = await listComments(id);
   const isMine = post.authorId === user;
-  const edited = post.updatedAt !== post.createdAt;
+  const edited = post.updatedAt.getTime() - post.createdAt.getTime() > 1000;
 
   return (
     <div className="grid gap-6">
