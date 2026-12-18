@@ -4,14 +4,35 @@
     {
       "name": "demoboard",
       "runtimeExecutable": "npm",
-      "runtimeArgs": ["--prefix", "DemoBoard", "run", "dev"],
+      "runtimeArgs": [
+        "--prefix",
+        "DemoBoard",
+        "run",
+        "dev"
+      ],
       "port": 3000
     },
     {
       "name": "demoport",
       "runtimeExecutable": "npm",
-      "runtimeArgs": ["--prefix", "DemoPort", "run", "dev"],
+      "runtimeArgs": [
+        "--prefix",
+        "DemoPort",
+        "run",
+        "dev"
+      ],
       "port": 3001
+    },
+    {
+      "name": "game01",
+      "runtimeExecutable": "npm",
+      "runtimeArgs": [
+        "--prefix",
+        "game01",
+        "run",
+        "dev"
+      ],
+      "port": 3002
     }
   ]
 }
